@@ -1,0 +1,139 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+// Two install packages: transport-server-<ver>.jar (server only) and transport-<ver>.jar
+// (client companion; self-contained, contains the server mod as a nested jar).
+base {
+	archivesName = "transport-server"
+}
+
+	accessWidenerPath = file("src/main/resources/transport.accesswidener")
+
+	mods {
+		"transport" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// Client game tests: drives a real client headlessly (synthetic input + screenshots), so in-game
+// verification does not depend on a human at the keyboard.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "transport-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	// Versions live in gradle.properties
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	// Server jar: the client companion ships separately (see clientJar below).
+	exclude 'dev/transport/client/**'
+	exclude 'transport.client.mixins.json'
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+// Second artefact: the client companion mod. Compiled together with the server (so it can use the
+// shared payload types at compile time) but packaged as its own mod jar with its own metadata.
+tasks.register('clientJar', Jar) {
+	group = 'build'
+	description = 'Client companion mod jar (transport)'
+	archiveBaseName = 'transport'
+	def ver = project.version.toString()
+	inputs.property "version", ver
+	from sourceSets.client.output
+	from('src/clientmod/resources')
+	// Jar-in-Jar: the client package is self-contained, so players install one file. The nested jar is
+	// the server mod (declared in fabric.mod.json under "jars"), and Fabric loads it automatically.
+	from(tasks.named('jar').flatMap { it.archiveFile }) {
+		into 'META-INF/jars'
+		rename { 'transport.jar' }
+	}
+	from("LICENSE") {
+		rename { "${it}_transport" }
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	filesMatching("fabric.mod.json") {
+		expand "version": ver
+	}
+}
+
+assemble.dependsOn tasks.named('clientJar')
+
+// The client gametest run directory is recreated on every run and only contains the dev mod. Two
+// things are needed to exercise the map features there, neither of which Loom puts on that classpath:
+//   1. the client companion jar (in dev its entrypoint is not part of the "transport" mod),
+//   2. optional third-party jars dropped into run/mods (Xaero's world map).
+// Tests that cannot run without a map skip themselves, so a plain checkout still passes.
+// Captured at configuration time: touching `layout` inside doLast breaks the configuration cache.
+def gameTestSavesDir = layout.buildDirectory.dir('run/clientGameTest/saves').get().asFile
+
+tasks.register('prepareClientGameTestMods', Copy) {
+	dependsOn tasks.named('clientJar')
+	mustRunAfter 'deleteGameTestRunDir'
+	into layout.buildDirectory.dir('run/clientGameTest/mods')
+	from(tasks.named('clientJar'))
+	from(file('run/mods')) {
+		include '*.jar'
+		// Never duplicate the dev mods: Fabric would load the jar instead of the build output.
+		exclude 'transport-*.jar'
+	}
+	doLast {
+		// The run directory is wiped between runs; the game expects its save root to exist already.
+		gameTestSavesDir.mkdirs()
+	}
+}
+
+tasks.named('runClientGameTest') {
+	dependsOn tasks.named('prepareClientGameTestMods')
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+}

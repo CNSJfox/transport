@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "dev.transport.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbstractBoatMixin",
+		"MinecartBehaviorAccessor",
+		"ServerMoveVehicleMixin",
+		"OldMinecartClimbMixin",
+		"OldMinecartBoostMixin",
+		"MinecartSpeedLogMixin",
+		"MinecartCapMixin",
+		"NewMinecartCapMixin",
+		"OldMinecartCapMixin",
+		"ItemFrameMapMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

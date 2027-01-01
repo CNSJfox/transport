@@ -1,0 +1,5 @@
+accessWidener	v2	official
+
+# AbstractBoat#status is private in 26.1 and there is no public getter. Reading the post-tick status
+# is the only reliable way to tell "hull is floating" from "hull is aground / mid-air".
+accessible	field	net/minecraft/world/entity/vehicle/boat/AbstractBoat	status	Lnet/minecraft/world/entity/vehicle/boat/AbstractBoat$Status;

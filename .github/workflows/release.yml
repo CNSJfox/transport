@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: check version matches tag
+        run: |
+          VERSION=$(sed -n 's/^version=//p' gradle.properties)
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" != "$TAG_VERSION" ]; then
+            echo "gradle.properties version ($VERSION) does not match tag ($TAG_VERSION)"
+            exit 1
+          fi
+      - name: build
+        run: ./gradlew build
+      - name: create github release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # 允许重新发布同名标签：先删除旧 Release（保留标签本身），再重新创建并上传新构建
+          gh release delete "$GITHUB_REF_NAME" --yes || true
+          gh release create "$GITHUB_REF_NAME" \
+            "build/libs/transport-${VERSION}.jar" \
+            "build/libs/transport-server-${VERSION}.jar" \
+            --title "Transport ${GITHUB_REF_NAME}" \
+            --generate-notes

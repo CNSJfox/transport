@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.transport.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClientVehicleSmoothingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

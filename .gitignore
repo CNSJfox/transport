@@ -1,0 +1,61 @@
+# gradle
+
+.gradle/
+build/
+out/
+classes/
+
+# eclipse
+
+*.launch
+
+# idea
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# macos
+
+*.DS_Store
+
+# fabric
+
+run/
+
+# java
+
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# local logs and scratch artifacts
+*.log
+/logs/
+/testpack/
+/testpack.zip
+/tmp_*.json
+
+# local development scratch
+/tools/fabsrc/
+/tools/.tmp_fabsrc/
+/tools/fontcfg/
+/tools/__pycache__/
+/tools/demo/out/
+/tools/demo/font/
+/tools/patch_*.py
+/tools/FontProbe.java
+/tools/demo_nbt_dump.py
+/tools/find_map*.py
+/tools/gen_structure_nbt.py
+

@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "transport-test",
+	"version": "1.0.0",
+	"name": "Transport Client Game Tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"dev.transport.test.SketchPenGameTest",
+			"dev.transport.test.TransportClientGameTest",
+			"dev.transport.test.TransportRouteGameTest"
+		]
+	},
+	"depends": {
+		"transport": "*"
+	}
+}

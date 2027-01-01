@@ -1,0 +1,45 @@
+{
+	"schemaVersion": 1,
+	"id": "transport-client",
+	"version": "${version}",
+	"name": "Transport Client",
+	"description": "Client companion for Transport: draws the guide particles, shows harbour markers on the map and does the steering maths locally. Requires the Transport server mod.",
+	"authors": [
+		"CNSJfox"
+	],
+	"license": "MIT",
+	"icon": "icon.png",
+	"contact": {
+		"homepage": "https://github.com/CNSJfox/transport",
+		"sources": "https://github.com/CNSJfox/transport",
+		"issues": "https://github.com/CNSJfox/transport/issues"
+	},
+	"jars": [
+		{
+			"file": "META-INF/jars/transport.jar"
+		}
+	],
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.transport.client.TransportClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "transport.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*",
+		"transport": ">=0.4.5"
+	},
+	"suggests": {
+		"xaeroworldmap": "*",
+		"xaerominimap": "*"
+	}
+}

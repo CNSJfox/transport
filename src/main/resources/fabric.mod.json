@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "transport",
+	"version": "${version}",
+	"name": "Transport",
+	"description": "Transport (server side): harbour registry, route guidance, self-sailing boats, predictive chunk preloading and a minecart speed multiplier. Works on its own - clients can install transport-client for extra visuals.",
+	"authors": [
+		"CNSJfox"
+	],
+	"license": "MIT",
+	"icon": "icon.png",
+	"contact": {
+		"homepage": "https://github.com/CNSJfox/transport",
+		"sources": "https://github.com/CNSJfox/transport",
+		"issues": "https://github.com/CNSJfox/transport/issues"
+	},
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.transport.TransportMod"
+		]
+	},
+	"accessWidener": "transport.accesswidener",
+	"mixins": [
+		"transport.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.2",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"xaeroworldmap": "*",
+		"xaerominimap": "*",
+		"transport-client": "*"
+	}
+}
